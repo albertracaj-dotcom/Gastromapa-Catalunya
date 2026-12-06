@@ -49,7 +49,17 @@
       <div class="form-row"><label>Estat<select id="status"><option value="pending">Vull anar-hi</option><option value="visited">Ja visitat</option></select></label><label>Preu<select id="price"><option value="">No indicat</option><option>€</option><option>€€</option><option>€€€</option><option>€€€€</option></select></label></div>
       <label>Tipus de cuina<input id="cuisine" placeholder="Catalana, japonesa, italiana..." /></label>
       <label class="favorite-toggle"><input type="checkbox" id="favorite" /> <span>★ Marcar com a restaurant favorit</span></label>
-      <label>Comentaris<textarea id="notes" rows="3" placeholder="Què en vols recordar?"></textarea></label>
+      <label>Comentaris generals<textarea id="notes" rows="3" placeholder="Què en vols recordar del restaurant?"></textarea></label>
+      <section id="visitSection" class="visit-section">
+        <h3>Historial de visites</h3>
+        <div class="form-row">
+          <label>Data de la visita<input type="date" id="visitDate" /></label>
+          <label>Valoració<select id="visitRating"><option value="">Sense valoració</option><option value="5">★★★★★ Excel·lent</option><option value="4">★★★★ Molt bé</option><option value="3">★★★ Bé</option><option value="2">★★ Millorable</option><option value="1">★ No m'ha convençut</option></select></label>
+        </div>
+        <label>Comentari de la visita<textarea id="visitNote" rows="2" placeholder="Què vas menjar? Com va anar?"></textarea></label>
+        <button type="button" id="addVisit" class="secondary visit-add">＋ Registrar visita</button>
+        <div id="visitHistory" class="visit-history"></div>
+      </section>
       <div class="form-actions"><button type="button" id="directionsRestaurant" class="secondary hidden">↗ Com arribar</button><button type="button" id="deleteRestaurant" class="danger hidden">Eliminar</button><button type="button" id="cancelDialog" class="secondary">Cancel·lar</button><button type="submit" class="primary">Desar restaurant</button></div>
       <p class="small-note">Les dades es desen localment en aquest navegador. La cerca d'adreces utilitza OpenStreetMap.</p>
     </form>
