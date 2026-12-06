@@ -112,6 +112,13 @@ $('cancelDialog').addEventListener('click',()=>$('restaurantDialog').close());
 $('filterText').addEventListener('input',render);
 ['filterTown','filterCuisine','filterPrice'].forEach(id=>$(id).addEventListener('change',render));
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeFilter=b.dataset.filter;render();}));
+$('fitVisibleMap').addEventListener('click',()=>{
+  const visible=visibleItems().filter(r=>typeof r.lat==='number'&&typeof r.lng==='number');
+  if(!visible.length){$('mapHint').textContent='No hi ha restaurants amb ubicació dins dels resultats actuals.';return;}
+  if(visible.length===1){map.setView([visible[0].lat,visible[0].lng],14);}
+  else{map.fitBounds(L.latLngBounds(visible.map(r=>[r.lat,r.lng])),{padding:[35,35],maxZoom:13});}
+  $('mapHint').textContent=visible.length+' restaurant(s) enquadrats al mapa.';
+});
 $('nearbyButton').addEventListener('click',()=>{
   if(!navigator.geolocation){$('locationStatus').textContent='Aquest dispositiu no permet obtenir la ubicació.';return;}
   $('locationStatus').textContent='Obtenint la teva ubicació...';
