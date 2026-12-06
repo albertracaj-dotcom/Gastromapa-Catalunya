@@ -85,6 +85,7 @@ function openForm(r=null){
   $('status').value=r?.status||'pending';$('price').value=r?.price||'';$('cuisine').value=r?.cuisine||'';$('notes').value=r?.notes||'';$('favorite').checked=Boolean(r?.favorite);$('visitDate').value=new Date().toISOString().slice(0,10);$('visitRating').value='';$('visitNote').value='';renderVisitHistory(r);$('visitSection').classList.toggle('hidden',!r);
   $('deleteRestaurant').classList.toggle('hidden',!r);
   $('directionsRestaurant').classList.toggle('hidden',!r||typeof r.lat!=='number'||typeof r.lng!=='number');
+  $('shareRestaurant').classList.toggle('hidden',!r);
   $('restaurantDialog').showModal();
 }
 window.editRestaurant=id=>openForm(restaurants.find(r=>r.id===id));
@@ -123,6 +124,21 @@ $('nearbyButton').addEventListener('click',()=>{
   },error=>{
     $('locationStatus').textContent=error.code===1?'Cal permetre l’accés a la ubicació al navegador.':'No s’ha pogut obtenir la ubicació. Torna-ho a provar.';
   },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+});
+$('shareRestaurant').addEventListener('click',async()=>{
+  const r=restaurants.find(x=>x.id===$('restaurantId').value);
+  if(!r)return;
+  const lines=[\`🍽️ \${r.name}\`,r.address,r.town,[r.cuisine,r.price].filter(Boolean).join(' · ')];
+  const rating=averageRating(r);
+  if(rating)lines.push(\`Valoració personal: \${rating.toFixed(1).replace('.',',')}/5\`);
+  if(r.lat!=null&&r.lng!=null)lines.push(\`Com arribar: https://www.google.com/maps/dir/?api=1&destination=\${r.lat},\${r.lng}\`);
+  const shareText=lines.filter(Boolean).join('\n');
+  if(navigator.share){
+    try{await navigator.share({title:r.name,text:shareText});}
+    catch(error){if(error.name!=='AbortError')window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener');}
+  }else{
+    window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener');
+  }
 });
 $('directionsRestaurant').addEventListener('click',()=>{
   const r=restaurants.find(x=>x.id===$('restaurantId').value);
