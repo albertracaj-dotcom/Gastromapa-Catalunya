@@ -50,6 +50,12 @@
       <label>Tipus de cuina<input id="cuisine" placeholder="Catalana, japonesa, italiana..." /></label>
       <label class="favorite-toggle"><input type="checkbox" id="favorite" /> <span>★ Marcar com a restaurant favorit</span></label>
       <label>Comentaris generals<textarea id="notes" rows="3" placeholder="Què en vols recordar del restaurant?"></textarea></label>
+      <section class="photo-section">
+        <h3>Fotografia del restaurant</h3>
+        <label class="photo-picker">Afegeix una fotografia<input id="restaurantPhoto" type="file" accept="image/*" /></label>
+        <div id="photoPreview" class="photo-preview hidden"><img id="photoPreviewImage" alt="Fotografia del restaurant" /><button type="button" id="removePhoto" class="secondary">Eliminar fotografia</button></div>
+        <p class="photo-help">La imatge es redueix automàticament i es desa només en aquest dispositiu.</p>
+      </section>
       <section id="visitSection" class="visit-section">
         <h3>Historial de visites</h3>
         <div class="form-row">
