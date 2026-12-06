@@ -1,14 +1,15 @@
 const STORAGE_KEY = 'gastromapa-restaurants-v1';
+const BACKUP_VERSION = 1;
 const map = L.map('map', { scrollWheelZoom: true }).setView([41.75, 1.55], 7);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   maxZoom: 19
 }).addTo(map);
 map.setMaxBounds([[39.8,-0.5],[43.5,4.2]]);
-// Es manté la mateixa clau per conservar les dades de la primera versió.
+// Es conserva la clau original per mantenir les dades ja desades en versions anteriors.
 let restaurants = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').map(r => ({
-  ...r, favorite: Boolean(r.favorite), householdId: r.householdId ?? null,
-  createdBy: r.createdBy ?? null, updatedAt: r.updatedAt ?? r.createdAt ?? new Date().toISOString()
+  ...r, favorite: Boolean(r.favorite), householdId: null,
+  createdBy: null, updatedAt: r.updatedAt ?? r.createdAt ?? new Date().toISOString()
 }));
 let activeFilter = 'all';
 let selectedId = null;
@@ -19,7 +20,7 @@ const statusText = { pending:'Pendent de visitar', visited:'Ja visitat' };
 
 function save(){
   const now = new Date().toISOString();
-  restaurants = restaurants.map(r => ({ ...r, updatedAt: now }));
+  restaurants = restaurants.map(r => ({ ...r, updatedAt: now, householdId: null, createdBy: null }));
   localStorage.setItem(STORAGE_KEY, JSON.stringify(restaurants));
   render();
 }
@@ -40,7 +41,7 @@ function render(){
   $('countVisited').textContent=restaurants.filter(r=>r.status==='visited').length;
   $('countFav').textContent=restaurants.filter(r=>r.favorite).length;
   const items=visibleItems(); $('listCount').textContent=items.length;
-  $('restaurantList').innerHTML=items.map(r=>`<article class="restaurant-card ${selectedId===r.id?'selected':''}" data-id="${r.id}"><i class="card-pin" style="background:${markerColor(r)}"></i><div class="card-copy"><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml([r.town,r.cuisine].filter(Boolean).join(' · ')||'Ubicació pendent')}</small><span class="status-label" style="color:${markerColor(r)}">${r.favorite?'★ Favorit':statusText[r.status]}</span></div></article>`).join('') || '<p class="muted" style="padding:15px">Encara no hi ha restaurants. Afegeix el primer!</p>';
+  $('restaurantList').innerHTML=items.map(r=>`<article class="restaurant-card ${selectedId===r.id?'selected':''}" data-id="${escapeHtml(r.id)}"><i class="card-pin" style="background:${markerColor(r)}"></i><div class="card-copy"><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml([r.town,r.cuisine].filter(Boolean).join(' · ')||'Ubicació pendent')}</small><span class="status-label" style="color:${markerColor(r)}">${r.favorite?'★ Favorit':statusText[r.status]||statusText.pending}</span></div></article>`).join('') || '<p class="muted" style="padding:15px">Encara no hi ha restaurants. Afegeix el primer!</p>';
   document.querySelectorAll('.restaurant-card').forEach(el=>el.addEventListener('click',()=>selectRestaurant(el.dataset.id,true)));
   markers.forEach(m=>map.removeLayer(m)); markers.clear();
   restaurants.forEach(r=>{
@@ -77,7 +78,7 @@ $('restaurantForm').addEventListener('submit',async e=>{
   let coords=old&&typeof old.lat==='number'?{lat:old.lat,lng:old.lng}:null;
   if(!coords){$('mapHint').textContent='Buscant la ubicació...';coords=await geocode([name,address,town].filter(Boolean).join(', '));}
   const now=new Date().toISOString();
-  const item={id:id||crypto.randomUUID(),name,town,address,status:$('status').value,price:$('price').value,cuisine:$('cuisine').value.trim(),notes:$('notes').value.trim(),favorite:$('favorite').checked,lat:coords?.lat??null,lng:coords?.lng??null,householdId:old?.householdId??null,createdBy:old?.createdBy??null,createdAt:old?.createdAt||now,updatedAt:now};
+  const item={id:id||crypto.randomUUID(),name,town,address,status:$('status').value,price:$('price').value,cuisine:$('cuisine').value.trim(),notes:$('notes').value.trim(),favorite:$('favorite').checked,lat:coords?.lat??null,lng:coords?.lng??null,createdAt:old?.createdAt||now,updatedAt:now};
   if(id)restaurants=restaurants.map(r=>r.id===id?item:r);else restaurants.unshift(item);
   $('restaurantDialog').close();$('mapHint').textContent=coords?'Ubicació trobada':'No s’ha pogut trobar l’adreça; pots editar-la més endavant';selectedId=item.id;save();
   if(coords){map.setView([coords.lat,coords.lng],13);markers.get(item.id)?.openPopup();}
@@ -88,5 +89,36 @@ $('closeDialog').addEventListener('click',()=>$('restaurantDialog').close());
 $('cancelDialog').addEventListener('click',()=>$('restaurantDialog').close());
 $('filterText').addEventListener('input',render);
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeFilter=b.dataset.filter;render();}));
+
+// Còpia de seguretat: exporta tots els restaurants a un fitxer JSON descarregable.
+$('exportData').addEventListener('click',()=>{
+  const backup={app:'GastroMapa Catalunya',version:BACKUP_VERSION,exportedAt:new Date().toISOString(),restaurants};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=`gastromapa-copia-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $('mapHint').textContent='Còpia de seguretat descarregada';
+});
+$('importData').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const parsed=JSON.parse(await file.text());
+    const incoming=Array.isArray(parsed)?parsed:parsed.restaurants;
+    if(!Array.isArray(incoming)||incoming.some(r=>!r||typeof r.name!=='string'||!r.name.trim())){
+      throw new Error('El fitxer no conté una llista de restaurants vàlida.');
+    }
+    if(!confirm(`El fitxer conté ${incoming.length} restaurants. Vols substituir la llista actual? Abans, fes-ne una còpia de seguretat si vols conservar-la.`))return;
+    restaurants=incoming.map(r=>({
+      ...r,id:typeof r.id==='string'&&r.id?r.id:crypto.randomUUID(),
+      status:r.status==='visited'?'visited':'pending',favorite:Boolean(r.favorite),
+      lat:Number.isFinite(Number(r.lat))&&r.lat!==null?Number(r.lat):null,
+      lng:Number.isFinite(Number(r.lng))&&r.lng!==null?Number(r.lng):null,
+      householdId:null,createdBy:null,updatedAt:r.updatedAt||new Date().toISOString()
+    }));
+    selectedId=null;save();$('mapHint').textContent='Còpia de seguretat importada correctament';
+  }catch(err){alert('No s’han pogut importar les dades: '+err.message);}
+  finally{e.target.value='';}
+});
 render();
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
