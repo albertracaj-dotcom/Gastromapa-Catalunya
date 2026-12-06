@@ -128,10 +128,10 @@ $('nearbyButton').addEventListener('click',()=>{
 $('shareRestaurant').addEventListener('click',async()=>{
   const r=restaurants.find(x=>x.id===$('restaurantId').value);
   if(!r)return;
-  const lines=[\`🍽️ \${r.name}\`,r.address,r.town,[r.cuisine,r.price].filter(Boolean).join(' · ')];
+  const lines=[`🍽️ ${r.name}`,r.address,r.town,[r.cuisine,r.price].filter(Boolean).join(' · ')];
   const rating=averageRating(r);
-  if(rating)lines.push(\`Valoració personal: \${rating.toFixed(1).replace('.',',')}/5\`);
-  if(r.lat!=null&&r.lng!=null)lines.push(\`Com arribar: https://www.google.com/maps/dir/?api=1&destination=\${r.lat},\${r.lng}\`);
+  if(rating)lines.push(`Valoració personal: ${rating.toFixed(1).replace('.',',')}/5`);
+  if(r.lat!=null&&r.lng!=null)lines.push(`Com arribar: https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`);
   const shareText=lines.filter(Boolean).join('\n');
   if(navigator.share){
     try{await navigator.share({title:r.name,text:shareText});}
