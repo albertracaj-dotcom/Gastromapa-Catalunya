@@ -27,6 +27,12 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Generate PNG app icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 192 -h 192 icons/gastromapa.svg -o icons/gastromapa-192.png
+          rsvg-convert -w 512 -h 512 icons/gastromapa.svg -o icons/gastromapa-512.png
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
