@@ -14,25 +14,29 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark">G</div><div><h1>GastroMapa</h1><p>CATALUNYA · LA MEVA AGENDA GASTRONÒMICA</p></div></div>
-      <div class="top-actions">
-        <span class="personal-pill">● Espai personal</span>
-        <button id="addTop" class="primary">＋ Afegir restaurant</button>
-      </div>
+      <div class="top-actions"><span class="personal-pill">● Espai personal</span><button id="addTop" class="primary">＋ Afegir restaurant</button></div>
     </header>
     <main>
       <section class="intro"><div><p class="eyebrow">EL MEU MAPA GASTRONÒMIC</p><h2>On anirem a menjar?</h2><p class="muted">Guarda llocs pendents, recorda les visites i descobreix Catalunya plat a plat.</p></div>
-      <div class="stats"><div><strong id="countPending">0</strong><span>PENDENTS</span></div><div><strong id="countVisited">0</strong><span>VISITATS</span></div><div><strong id="countFav">0</strong><span>FAVORITS</span></div></div></section>
+      <div class="stats"><div><strong id="countPending">0</strong><span>VULL ANAR-HI</span></div><div><strong id="countVisited">0</strong><span>VISITATS</span></div><div><strong id="countFav">0</strong><span>FAVORITS</span></div></div></section>
       <section class="workspace">
         <aside class="sidebar">
           <div class="search-wrap"><span>⌕</span><input id="filterText" placeholder="Cerca restaurant o municipi..." /></div>
-          <div class="filters"><button class="filter active" data-filter="all">Tots</button><button class="filter" data-filter="pending">Pendents</button><button class="filter" data-filter="visited">Visitats</button><button class="filter" data-filter="favorite">Favorits</button></div>
+          <div class="filters"><button class="filter active" data-filter="all">Tots</button><button class="filter" data-filter="pending">Vull anar-hi</button><button class="filter" data-filter="visited">Visitats</button><button class="filter" data-filter="favorite">Favorits</button></div>
+          <div class="advanced-filters">
+            <select id="filterTown" aria-label="Filtrar per municipi"><option value="">Tots els municipis</option></select>
+            <select id="filterCuisine" aria-label="Filtrar per tipus de cuina"><option value="">Tots els tipus de cuina</option></select>
+            <select id="filterPrice" aria-label="Filtrar per preu"><option value="">Tots els preus</option><option value="€">€</option><option value="€€">€€</option><option value="€€€">€€€</option><option value="€€€€">€€€€</option></select>
+            <button id="nearbyButton" class="nearby-button" type="button">◎ A prop meu</button>
+          </div>
+          <p id="locationStatus" class="location-status" aria-live="polite">Activa «A prop meu» per ordenar per distància.</p>
           <div class="list-heading"><h3>Els meus restaurants</h3><span id="listCount">0</span></div>
           <div id="restaurantList" class="restaurant-list"></div>
-          <div class="legend"><span><i class="dot pending"></i>Pendent</span><span><i class="dot visited"></i>Visitat</span><span><i class="dot favorite"></i>Favorit</span></div>
+          <div class="legend"><span><i class="dot pending"></i>Vull anar-hi</span><span><i class="dot visited"></i>Visitat</span><span><i class="dot favorite"></i>Favorit</span></div>
         </aside>
         <section class="map-panel"><div class="map-toolbar"><span>📍 Catalunya</span><span id="mapHint">Selecciona un marcador per veure'n la fitxa</span></div><div id="map"></div></section>
       </section>
-      <footer>GastroMapa Catalunya <span>· Versió personal · Dades desades en aquest navegador. Fes còpies de seguretat periòdiques.</span></footer>
+      <footer>GastroMapa Catalunya <span>· Versió personal · Les dades es desen en aquest navegador.</span></footer>
     </main>
   </div>
   <dialog id="restaurantDialog">
@@ -42,7 +46,7 @@
       <label>Nom del restaurant<input id="name" required placeholder="Ex. Can X..." /></label>
       <label>Municipi<input id="town" placeholder="Ex. Girona" /></label>
       <label>Adreça<input id="address" placeholder="Carrer, número..." /></label>
-      <div class="form-row"><label>Estat<select id="status"><option value="pending">Pendent de visitar</option><option value="visited">Ja visitat</option></select></label><label>Preu<select id="price"><option value="">No indicat</option><option>€</option><option>€€</option><option>€€€</option><option>€€€€</option></select></label></div>
+      <div class="form-row"><label>Estat<select id="status"><option value="pending">Vull anar-hi</option><option value="visited">Ja visitat</option></select></label><label>Preu<select id="price"><option value="">No indicat</option><option>€</option><option>€€</option><option>€€€</option><option>€€€€</option></select></label></div>
       <label>Tipus de cuina<input id="cuisine" placeholder="Catalana, japonesa, italiana..." /></label>
       <label class="favorite-toggle"><input type="checkbox" id="favorite" /> <span>★ Marcar com a restaurant favorit</span></label>
       <label>Comentaris<textarea id="notes" rows="3" placeholder="Què en vols recordar?"></textarea></label>
