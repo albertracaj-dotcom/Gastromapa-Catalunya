@@ -1,5 +1,4 @@
 const STORAGE_KEY = 'gastromapa-restaurants-v1';
-const BACKUP_VERSION = 1;
 const map = L.map('map', { scrollWheelZoom: true }).setView([41.75, 1.55], 7);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -59,7 +58,7 @@ function openForm(r=null){
   $('dialogTitle').textContent=r?'Editar restaurant':'Afegir restaurant';
   $('name').value=r?.name||'';$('town').value=r?.town||'';$('address').value=r?.address||'';
   $('status').value=r?.status||'pending';$('price').value=r?.price||'';$('cuisine').value=r?.cuisine||'';$('notes').value=r?.notes||'';$('favorite').checked=Boolean(r?.favorite);
-  $('deleteRestaurant').classList.toggle('hidden',!r);
+  $('deleteRestaurant').classList.toggle('hidden',!r);\n  $('directionsRestaurant').classList.toggle('hidden',!r||typeof r.lat!=='number'||typeof r.lng!=='number');
   $('restaurantDialog').showModal();
 }
 window.editRestaurant=id=>openForm(restaurants.find(r=>r.id===id));
@@ -90,35 +89,16 @@ $('cancelDialog').addEventListener('click',()=>$('restaurantDialog').close());
 $('filterText').addEventListener('input',render);
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeFilter=b.dataset.filter;render();}));
 
-// Còpia de seguretat: exporta tots els restaurants a un fitxer JSON descarregable.
-$('exportData').addEventListener('click',()=>{
-  const backup={app:'GastroMapa Catalunya',version:BACKUP_VERSION,exportedAt:new Date().toISOString(),restaurants};
-  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');
-  a.href=url;a.download=`gastromapa-copia-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  $('mapHint').textContent='Còpia de seguretat descarregada';
-});
-$('importData').addEventListener('click',()=>$('importFile').click());
-$('importFile').addEventListener('change',async e=>{
-  const file=e.target.files?.[0];if(!file)return;
-  try{
-    const parsed=JSON.parse(await file.text());
-    const incoming=Array.isArray(parsed)?parsed:parsed.restaurants;
-    if(!Array.isArray(incoming)||incoming.some(r=>!r||typeof r.name!=='string'||!r.name.trim())){
-      throw new Error('El fitxer no conté una llista de restaurants vàlida.');
-    }
-    if(!confirm(`El fitxer conté ${incoming.length} restaurants. Vols substituir la llista actual? Abans, fes-ne una còpia de seguretat si vols conservar-la.`))return;
-    restaurants=incoming.map(r=>({
-      ...r,id:typeof r.id==='string'&&r.id?r.id:crypto.randomUUID(),
-      status:r.status==='visited'?'visited':'pending',favorite:Boolean(r.favorite),
-      lat:Number.isFinite(Number(r.lat))&&r.lat!==null?Number(r.lat):null,
-      lng:Number.isFinite(Number(r.lng))&&r.lng!==null?Number(r.lng):null,
-      householdId:null,createdBy:null,updatedAt:r.updatedAt||new Date().toISOString()
-    }));
-    selectedId=null;save();$('mapHint').textContent='Còpia de seguretat importada correctament';
-  }catch(err){alert('No s’han pogut importar les dades: '+err.message);}
-  finally{e.target.value='';}
+// Obre la navegació fins al restaurant des de la ubicació actual.
+$('directionsRestaurant').addEventListener('click',()=>{
+  const id=$('restaurantId').value;
+  const r=restaurants.find(x=>x.id===id);
+  if(!r||typeof r.lat!=='number'||typeof r.lng!=='number'){
+    $('mapHint').textContent='Aquest restaurant no té una ubicació vàlida';
+    return;
+  }
+  const destination=encodeURIComponent(`${r.lat},${r.lng}`);
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving`,'_blank','noopener');
 });
 render();
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
