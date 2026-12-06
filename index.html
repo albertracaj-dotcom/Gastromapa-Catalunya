@@ -16,9 +16,6 @@
       <div class="brand"><div class="brand-mark">G</div><div><h1>GastroMapa</h1><p>CATALUNYA · LA MEVA AGENDA GASTRONÒMICA</p></div></div>
       <div class="top-actions">
         <span class="personal-pill">● Espai personal</span>
-        <button id="exportData" class="secondary top-secondary" type="button">↓ Còpia de seguretat</button>
-        <button id="importData" class="secondary top-secondary" type="button">↑ Importar dades</button>
-        <input id="importFile" type="file" accept="application/json,.json" hidden />
         <button id="addTop" class="primary">＋ Afegir restaurant</button>
       </div>
     </header>
@@ -49,7 +46,7 @@
       <label>Tipus de cuina<input id="cuisine" placeholder="Catalana, japonesa, italiana..." /></label>
       <label class="favorite-toggle"><input type="checkbox" id="favorite" /> <span>★ Marcar com a restaurant favorit</span></label>
       <label>Comentaris<textarea id="notes" rows="3" placeholder="Què en vols recordar?"></textarea></label>
-      <div class="form-actions"><button type="button" id="deleteRestaurant" class="danger hidden">Eliminar</button><button type="button" id="cancelDialog" class="secondary">Cancel·lar</button><button type="submit" class="primary">Desar restaurant</button></div>
+      <div class="form-actions"><button type="button" id="directionsRestaurant" class="secondary hidden">↗ Com arribar</button><button type="button" id="deleteRestaurant" class="danger hidden">Eliminar</button><button type="button" id="cancelDialog" class="secondary">Cancel·lar</button><button type="submit" class="primary">Desar restaurant</button></div>
       <p class="small-note">Les dades es desen localment en aquest navegador. La cerca d'adreces utilitza OpenStreetMap.</p>
     </form>
   </dialog>
