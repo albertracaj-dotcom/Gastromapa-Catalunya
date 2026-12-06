@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#183c32"/>
-<rect x="58" y="58" width="396" height="396" rx="82" fill="none" stroke="#d7bd75" stroke-width="14"/>
-<text x="256" y="350" text-anchor="middle" font-family="Georgia,serif" font-size="310" font-weight="bold" fill="#d7bd75">G</text>
+  <rect width="512" height="512" rx="112" fill="#183c32"/>
+  <rect x="70" y="92" width="372" height="328" rx="58" fill="#f3d36a"/>
+  <g fill="#c62828">
+    <rect x="112" y="142" width="288" height="34" rx="8"/>
+    <rect x="112" y="208" width="288" height="34" rx="8"/>
+    <rect x="112" y="274" width="288" height="34" rx="8"/>
+    <rect x="112" y="340" width="288" height="34" rx="8"/>
+  </g>
+  <path d="M256 42c-32 0-58 26-58 58h116c0-32-26-58-58-58z" fill="#d7bd75"/>
 </svg>
