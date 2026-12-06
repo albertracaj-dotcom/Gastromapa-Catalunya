@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#183c32" />
+  <title>GastroMapa Catalunya</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">G</div><div><h1>GastroMapa</h1><p>CATALUNYA · LA NOSTRA LLISTA GASTRONÒMICA</p></div></div>
+      <div class="top-actions"><span class="shared-pill">● Espai compartit (prototip local)</span><button id="addTop" class="primary">＋ Afegir restaurant</button></div>
+    </header>
+    <main>
+      <section class="intro"><div><p class="eyebrow">EL NOSTRE MAPA GASTRONÒMIC</p><h2>On anirem a menjar?</h2><p class="muted">Guarda llocs pendents, recorda les visites i descobreix Catalunya plat a plat.</p></div>
+      <div class="stats"><div><strong id="countPending">0</strong><span>PENDENTS</span></div><div><strong id="countVisited">0</strong><span>VISITATS</span></div><div><strong id="countFav">0</strong><span>FAVORITS</span></div></div></section>
+      <section class="workspace">
+        <aside class="sidebar">
+          <div class="search-wrap"><span>⌕</span><input id="filterText" placeholder="Cerca restaurant o municipi..." /></div>
+          <div class="filters"><button class="filter active" data-filter="all">Tots</button><button class="filter" data-filter="pending">Pendents</button><button class="filter" data-filter="visited">Visitats</button><button class="filter" data-filter="favorite">Favorits</button></div>
+          <div class="list-heading"><h3>Els nostres restaurants</h3><span id="listCount">0</span></div>
+          <div id="restaurantList" class="restaurant-list"></div>
+          <div class="legend"><span><i class="dot pending"></i>Pendent</span><span><i class="dot visited"></i>Visitat</span><span><i class="dot favorite"></i>Favorit</span></div>
+        </aside>
+        <section class="map-panel"><div class="map-toolbar"><span>📍 Catalunya</span><span id="mapHint">Selecciona un marcador per veure'n la fitxa</span></div><div id="map"></div></section>
+      </section>
+      <footer>GastroMapa Catalunya <span>· Versió 2 · Prototip local; sincronització compartida pendent de configurar</span></footer>
+    </main>
+  </div>
+  <dialog id="restaurantDialog">
+    <form id="restaurantForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">LA TEVA LLIBRETA GASTRONÒMICA</p><h2 id="dialogTitle">Afegir restaurant</h2></div><button type="button" class="close" id="closeDialog">×</button></div>
+      <input type="hidden" id="restaurantId" />
+      <label>Nom del restaurant<input id="name" required placeholder="Ex. Can X..." /></label>
+      <label>Municipi<input id="town" placeholder="Ex. Girona" /></label>
+      <label>Adreça<input id="address" placeholder="Carrer, número..." /></label>
+      <div class="form-row"><label>Estat<select id="status"><option value="pending">Pendent de visitar</option><option value="visited">Ja visitat</option></select></label><label>Preu<select id="price"><option value="">No indicat</option><option>€</option><option>€€</option><option>€€€</option><option>€€€€</option></select></label></div>
+      <label>Tipus de cuina<input id="cuisine" placeholder="Catalana, japonesa, italiana..." /></label>
+      <label class="favorite-toggle"><input type="checkbox" id="favorite" /> <span>★ Marcar com a restaurant favorit</span></label>
+      <label>Comentaris<textarea id="notes" rows="3" placeholder="Què en vols recordar?"></textarea></label>
+      <div class="form-actions"><button type="button" id="deleteRestaurant" class="danger hidden">Eliminar</button><button type="button" id="cancelDialog" class="secondary">Cancel·lar</button><button type="submit" class="primary">Desar restaurant</button></div>
+      <p class="small-note">La cerca d'adreces utilitza OpenStreetMap. En aquest prototip, les dades encara no se sincronitzen entre persones.</p>
+    </form>
+  </dialog>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
