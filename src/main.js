@@ -1,21 +1,16 @@
 const STORAGE_KEY = 'gastromapa-restaurants-v1';
 const map = L.map('map', { scrollWheelZoom: true }).setView([41.75, 1.55], 7);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  maxZoom: 19
-}).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }).addTo(map);
 map.setMaxBounds([[39.8,-0.5],[43.5,4.2]]);
-// Es conserva la clau original per mantenir les dades ja desades en versions anteriors.
-let restaurants = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').map(r => ({
-  ...r, favorite: Boolean(r.favorite), householdId: null,
-  createdBy: null, updatedAt: r.updatedAt ?? r.createdAt ?? new Date().toISOString()
-}));
+let restaurants = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').map(r => ({ ...r, favorite: Boolean(r.favorite), householdId: null, createdBy: null, updatedAt: r.updatedAt ?? r.createdAt ?? new Date().toISOString() }));
 let activeFilter = 'all';
 let selectedId = null;
+let userPosition = null;
+let sortByDistance = false;
 const markers = new Map();
 const $ = id => document.getElementById(id);
 const colors = { pending:'#d97859', visited:'#46936d', favorite:'#d2a443' };
-const statusText = { pending:'Pendent de visitar', visited:'Ja visitat' };
+const statusText = { pending:'Vull anar-hi', visited:'Ja visitat' };
 
 function save(){
   const now = new Date().toISOString();
@@ -23,30 +18,58 @@ function save(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(restaurants));
   render();
 }
+function distanceKm(a,b){
+  const rad = n => n * Math.PI / 180;
+  const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);
+  const x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
+  return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function formatDistance(r){
+  if(!userPosition||typeof r.lat!=='number'||typeof r.lng!=='number')return '';
+  const d=distanceKm(userPosition,{lat:r.lat,lng:r.lng});
+  return d<10?d.toFixed(1).replace('.',',')+' km':Math.round(d)+' km';
+}
+function updateFilterOptions(){
+  const fill=(id,values,placeholder)=>{
+    const el=$(id),current=el.value;
+    const unique=[...new Set(values.filter(Boolean).map(v=>String(v).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ca'));
+    el.innerHTML='<option value="">'+placeholder+'</option>'+unique.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join('');
+    if(unique.includes(current))el.value=current;
+  };
+  fill('filterTown',restaurants.map(r=>r.town),'Tots els municipis');
+  fill('filterCuisine',restaurants.map(r=>r.cuisine),'Tots els tipus de cuina');
+}
 function visibleItems(){
-  const q = $('filterText').value.trim().toLocaleLowerCase('ca');
-  return restaurants.filter(r => {
-    const matches = activeFilter === 'all' || (activeFilter === 'favorite' ? r.favorite : r.status === activeFilter);
-    const text = `${r.name} ${r.town||''} ${r.cuisine||''}`.toLocaleLowerCase('ca');
-    return matches && text.includes(q);
+  const q=$('filterText').value.trim().toLocaleLowerCase('ca');
+  return restaurants.filter(r=>{
+    const matches=activeFilter==='all'||(activeFilter==='favorite'?r.favorite:r.status===activeFilter);
+    const text=`${r.name} ${r.town||''} ${r.cuisine||''}`.toLocaleLowerCase('ca');
+    return matches&&text.includes(q)&&(!$('filterTown').value||r.town===$('filterTown').value)&&(!$('filterCuisine').value||r.cuisine===$('filterCuisine').value)&&(!$('filterPrice').value||r.price===$('filterPrice').value);
+  }).sort((a,b)=>{
+    if(!sortByDistance||!userPosition)return 0;
+    const da=typeof a.lat==='number'?distanceKm(userPosition,{lat:a.lat,lng:a.lng}):Infinity;
+    const db=typeof b.lat==='number'?distanceKm(userPosition,{lat:b.lat,lng:b.lng}):Infinity;
+    return da-db;
   });
 }
-function markerColor(r){ return r.favorite ? colors.favorite : colors[r.status] || colors.pending; }
-function makeIcon(r){ return L.divIcon({className:'',html:`<div class="custom-marker" style="background:${markerColor(r)}"></div>`,iconSize:[17,17],iconAnchor:[8,8]}); }
-function popupContent(r){ return `<div class="popup-title">${escapeHtml(r.name)}</div><div class="popup-meta">${escapeHtml([r.town,r.cuisine].filter(Boolean).join(' · '))}</div><button class="popup-button" onclick="window.editRestaurant('${r.id}')">Obrir fitxa</button>`; }
+function markerColor(r){return r.favorite?colors.favorite:colors[r.status]||colors.pending;}
+function makeIcon(r){return L.divIcon({className:'',html:`<div class="custom-marker" style="background:${markerColor(r)}"></div>`,iconSize:[17,17],iconAnchor:[8,8]});}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function popupContent(r){return `<div class="popup-title">${escapeHtml(r.name)}</div><div class="popup-meta">${escapeHtml([r.town,r.cuisine].filter(Boolean).join(' · '))}</div><button class="popup-button" onclick="window.editRestaurant('${r.id}')">Obrir fitxa</button>`;}
 function render(){
+  updateFilterOptions();
   $('countPending').textContent=restaurants.filter(r=>r.status==='pending').length;
   $('countVisited').textContent=restaurants.filter(r=>r.status==='visited').length;
   $('countFav').textContent=restaurants.filter(r=>r.favorite).length;
-  const items=visibleItems(); $('listCount').textContent=items.length;
-  $('restaurantList').innerHTML=items.map(r=>`<article class="restaurant-card ${selectedId===r.id?'selected':''}" data-id="${escapeHtml(r.id)}"><i class="card-pin" style="background:${markerColor(r)}"></i><div class="card-copy"><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml([r.town,r.cuisine].filter(Boolean).join(' · ')||'Ubicació pendent')}</small><span class="status-label" style="color:${markerColor(r)}">${r.favorite?'★ Favorit':statusText[r.status]||statusText.pending}</span></div></article>`).join('') || '<p class="muted" style="padding:15px">Encara no hi ha restaurants. Afegeix el primer!</p>';
+  const items=visibleItems();$('listCount').textContent=items.length;
+  $('restaurantList').innerHTML=items.map(r=>`<article class="restaurant-card ${selectedId===r.id?'selected':''}" data-id="${escapeHtml(r.id)}"><i class="card-pin" style="background:${markerColor(r)}"></i><div class="card-copy"><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml([r.town,r.cuisine].filter(Boolean).join(' · ')||'Ubicació pendent')}</small><span class="status-label" style="color:${markerColor(r)}">${r.favorite?'★ Favorit':statusText[r.status]||statusText.pending}${formatDistance(r)?' · '+formatDistance(r):''}</span></div></article>`).join('')||'<p class="muted" style="padding:15px">Encara no hi ha restaurants. Afegeix el primer!</p>';
   document.querySelectorAll('.restaurant-card').forEach(el=>el.addEventListener('click',()=>selectRestaurant(el.dataset.id,true)));
-  markers.forEach(m=>map.removeLayer(m)); markers.clear();
+  markers.forEach(m=>map.removeLayer(m));markers.clear();
   restaurants.forEach(r=>{
-    if(typeof r.lat!=='number'||typeof r.lng!=='number') return;
+    if(typeof r.lat!=='number'||typeof r.lng!=='number')return;
     const marker=L.marker([r.lat,r.lng],{icon:makeIcon(r)}).bindPopup(popupContent(r));
-    if(activeFilter==='all'||(activeFilter==='favorite'?r.favorite:r.status===activeFilter)) marker.addTo(map);
+    const visible=items.some(item=>item.id===r.id);
+    if(visible)marker.addTo(map);
     marker.on('click',()=>{selectedId=r.id;renderListOnly();});
     markers.set(r.id,marker);
   });
@@ -58,22 +81,18 @@ function openForm(r=null){
   $('dialogTitle').textContent=r?'Editar restaurant':'Afegir restaurant';
   $('name').value=r?.name||'';$('town').value=r?.town||'';$('address').value=r?.address||'';
   $('status').value=r?.status||'pending';$('price').value=r?.price||'';$('cuisine').value=r?.cuisine||'';$('notes').value=r?.notes||'';$('favorite').checked=Boolean(r?.favorite);
-  $('deleteRestaurant').classList.toggle('hidden',!r);\n  $('directionsRestaurant').classList.toggle('hidden',!r||typeof r.lat!=='number'||typeof r.lng!=='number');
+  $('deleteRestaurant').classList.toggle('hidden',!r);
+  $('directionsRestaurant').classList.toggle('hidden',!r||typeof r.lat!=='number'||typeof r.lng!=='number');
   $('restaurantDialog').showModal();
 }
 window.editRestaurant=id=>openForm(restaurants.find(r=>r.id===id));
 async function geocode(query){
   if(!query.trim())return null;
-  try{
-    const url=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&q=${encodeURIComponent(query+', Catalunya')}`;
-    const res=await fetch(url,{headers:{'Accept-Language':'ca'}});
-    if(!res.ok)return null;const data=await res.json();
-    return data[0]?{lat:Number(data[0].lat),lng:Number(data[0].lon)}:null;
-  }catch{return null;}
+  try{const url=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&q=${encodeURIComponent(query+', Catalunya')}`;const res=await fetch(url,{headers:{'Accept-Language':'ca'}});if(!res.ok)return null;const data=await res.json();return data[0]?{lat:Number(data[0].lat),lng:Number(data[0].lon)}:null;}catch{return null;}
 }
 $('restaurantForm').addEventListener('submit',async e=>{
   e.preventDefault();const id=$('restaurantId').value;const old=restaurants.find(r=>r.id===id);
-  const name=$('name').value.trim();const town=$('town').value.trim();const address=$('address').value.trim();
+  const name=$('name').value.trim(),town=$('town').value.trim(),address=$('address').value.trim();
   let coords=old&&typeof old.lat==='number'?{lat:old.lat,lng:old.lng}:null;
   if(!coords){$('mapHint').textContent='Buscant la ubicació...';coords=await geocode([name,address,town].filter(Boolean).join(', '));}
   const now=new Date().toISOString();
@@ -87,18 +106,26 @@ $('addTop').addEventListener('click',()=>openForm());
 $('closeDialog').addEventListener('click',()=>$('restaurantDialog').close());
 $('cancelDialog').addEventListener('click',()=>$('restaurantDialog').close());
 $('filterText').addEventListener('input',render);
+['filterTown','filterCuisine','filterPrice'].forEach(id=>$(id).addEventListener('change',render));
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeFilter=b.dataset.filter;render();}));
-
-// Obre la navegació fins al restaurant des de la ubicació actual.
+$('nearbyButton').addEventListener('click',()=>{
+  if(!navigator.geolocation){$('locationStatus').textContent='Aquest dispositiu no permet obtenir la ubicació.';return;}
+  $('locationStatus').textContent='Obtenint la teva ubicació...';
+  navigator.geolocation.getCurrentPosition(position=>{
+    userPosition={lat:position.coords.latitude,lng:position.coords.longitude};sortByDistance=true;
+    $('nearbyButton').classList.add('active');$('locationStatus').textContent='Restaurants ordenats per distància des de la teva ubicació.';
+    render();
+    const located=restaurants.filter(r=>typeof r.lat==='number'&&typeof r.lng==='number');
+    if(located.length){const bounds=L.latLngBounds(located.map(r=>[r.lat,r.lng]));bounds.extend([userPosition.lat,userPosition.lng]);map.fitBounds(bounds,{padding:[25,25],maxZoom:12});}
+  },error=>{
+    $('locationStatus').textContent=error.code===1?'Cal permetre l’accés a la ubicació al navegador.':'No s’ha pogut obtenir la ubicació. Torna-ho a provar.';
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+});
 $('directionsRestaurant').addEventListener('click',()=>{
-  const id=$('restaurantId').value;
-  const r=restaurants.find(x=>x.id===id);
-  if(!r||typeof r.lat!=='number'||typeof r.lng!=='number'){
-    $('mapHint').textContent='Aquest restaurant no té una ubicació vàlida';
-    return;
-  }
+  const r=restaurants.find(x=>x.id===$('restaurantId').value);
+  if(!r||typeof r.lat!=='number'||typeof r.lng!=='number')return;
   const destination=encodeURIComponent(`${r.lat},${r.lng}`);
   window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving`,'_blank','noopener');
 });
 render();
-if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
