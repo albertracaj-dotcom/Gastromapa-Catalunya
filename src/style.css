@@ -17,3 +17,25 @@
   .filters{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:10px;padding:8px 15px 16px}
   .filters .filter{position:relative;z-index:4;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;flex:0 1 auto;font-size:13px;line-height:1.25;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:rgba(49,91,64,.18)}
 }
+
+
+/* Llistat més visible i filtres compactes en mòbil */
+@media(max-width:800px){
+  .sidebar{height: min(68vh, 680px); min-height:520px}
+  .restaurant-list{flex:1 1 auto;min-height:260px;max-height:none;overflow-y:auto}
+  .restaurant-card{padding:8px 12px;gap:9px;min-height:58px}
+  .card-photo{width:36px;height:36px}
+  .card-copy strong{font-size:12px}
+  .card-copy small{font-size:9px;margin-top:2px}
+  .status-label{font-size:8px;margin-top:3px}
+  .card-rating{font-size:8px;margin-top:2px}
+  .filters{gap:6px;padding:4px 12px 9px}
+  .filters .filter{min-height:32px;padding:6px 10px;font-size:10px;border-radius:16px}
+  .advanced-filters{gap:5px;padding:0 12px 5px}
+  .advanced-filters select{padding:6px;font-size:9px}
+  .nearby-button{padding:6px;font-size:9px}
+  .location-status{font-size:8px;padding:0 12px 5px;min-height:16px}
+  .list-heading{padding:9px 13px}
+  .legend{padding:8px 12px;gap:9px}
+  .legend span{font-size:9px}
+}
