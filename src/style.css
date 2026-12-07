@@ -229,3 +229,48 @@ label{font-size:17px}label input:not([type=checkbox]),label select,label textare
     flex:none;
   }
 }
+
+
+/* Ajust fi: reducció molt lleu de la tipografia general */
+body{font-size:19px}
+.brand h1{font-size:26px}
+.intro h2{font-size:37px}
+.muted{font-size:17px}
+.stats strong{font-size:30px}
+.search-wrap input{font-size:18px}
+.advanced-filters select{font-size:15px}
+.nearby-button{font-size:15px}
+.location-status{font-size:14px}
+.list-heading h3{font-size:20px}
+.list-heading span{font-size:13px}
+.card-copy strong{font-size:18px}
+.card-copy small{font-size:15px}
+.status-label{font-size:14px}
+.card-rating{font-size:17px}
+.card-rating .rating-number{font-size:14px}
+.legend span{font-size:14px}
+.map-toolbar{font-size:16px}
+footer{font-size:15px}
+label{font-size:16px}
+label input:not([type=checkbox]),label select,label textarea{font-size:17px}
+.photo-help,.small-note{font-size:14px}
+.visit-entry-head{font-size:15px}
+.visit-entry p,.visit-empty{font-size:15px}
+@media(max-width:800px){
+ .brand h1{font-size:26px}
+ .search-wrap input{font-size:19px}
+ .advanced-filters select{font-size:15px}
+ .nearby-button{font-size:15px}
+ .location-status{font-size:14px}
+ .list-heading h3{font-size:21px}
+ .card-copy strong{font-size:19px}
+ .card-copy small{font-size:15px}
+ .status-label{font-size:14px}
+ .card-rating{font-size:17px}
+ .card-rating .rating-number{font-size:14px}
+ .legend span{font-size:14px}
+ .map-toolbar{font-size:16px}
+ footer{font-size:15px}
+ label{font-size:16px}
+ .form-actions button{font-size:15px}
+}
