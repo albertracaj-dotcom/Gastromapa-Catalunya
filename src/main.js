@@ -118,7 +118,7 @@ function selectRestaurant(id,zoom=false){selectedId=id;const r=restaurants.find(
 function openForm(r=null){
   $('restaurantForm').reset();currentPhotoData=r?.photo||null;showPhotoPreview();$('restaurantId').value=r?.id||'';
   $('dialogTitle').textContent=r?'Editar restaurant':'Afegir restaurant';
-  $('name').value=r?.name||'';$('town').value=r?.town||'';$('address').value=r?.address||'';
+  $('name').value=r?.name||'';$('town').value=r?.town||'';$('address').value=r?.address||'';$('mapLink').value=r?.mapLink||'';$('latitude').value=typeof r?.lat==='number'?r.lat:'';$('longitude').value=typeof r?.lng==='number'?r.lng:'';
   $('status').value=r?.status||'pending';$('price').value=r?.price||'';$('cuisine').value=r?.cuisine||'';$('notes').value=r?.notes||'';$('favorite').checked=Boolean(r?.favorite);$('visitDate').value=new Date().toISOString().slice(0,10);$('visitRating').value='';$('visitNote').value='';renderVisitHistory(r);$('visitSection').classList.toggle('hidden',!r);
   $('deleteRestaurant').classList.toggle('hidden',!r);
   $('directionsRestaurant').classList.toggle('hidden',!r||typeof r.lat!=='number'||typeof r.lng!=='number');
@@ -126,6 +126,24 @@ function openForm(r=null){
   $('restaurantDialog').showModal();
 }
 window.editRestaurant=id=>openForm(restaurants.find(r=>r.id===id));
+async function resolveMapLink(link){
+  if(!link.trim())return null;
+  try{
+    const response=await fetch('https://mapu.retiolus.net/unshortener?link='+encodeURIComponent(link.trim()),{headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error('No s’ha pogut llegir l’enllaç.');
+    const data=await response.json();
+    const full=data.full_link||link;
+    let lat=Number(data.lat),lng=Number(data.long??data.lng);
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)){
+      const pin=full.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+      const query=full.match(/[?&](?:q|query)=(-?\d+(?:\.\d+)?)[,%2C]+(-?\d+(?:\.\d+)?)/i);
+      const match=pin||query;
+      if(match){lat=Number(match[1]);lng=Number(match[2]);}
+    }
+    if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng,fullLink:full};
+    return {lat:null,lng:null,fullLink:full};
+  }catch(error){throw new Error('No s’ha pogut interpretar l’enllaç. Comprova que sigui un enllaç públic de Google Maps.');}
+}
 async function geocode(query){
   if(!query.trim())return null;
   const searches=[query+', Catalunya, Espanya',query+', Espanya'];
@@ -174,10 +192,19 @@ async function locateSavedRestaurants(){
 $('restaurantForm').addEventListener('submit',async e=>{
   e.preventDefault();const id=$('restaurantId').value;const old=restaurants.find(r=>r.id===id);
   const name=$('name').value.trim(),town=$('town').value.trim(),address=$('address').value.trim();
-  let coords=old&&typeof old.lat==='number'?{lat:old.lat,lng:old.lng}:null;
+  let coords=null;
+  const mapLink=$('mapLink').value.trim();
+  const manualLat=$('latitude').value.trim(),manualLng=$('longitude').value.trim();
+  if(manualLat!==''&&manualLng!==''&&Number.isFinite(Number(manualLat))&&Number.isFinite(Number(manualLng))&&Math.abs(Number(manualLat))<=90&&Math.abs(Number(manualLng))<=180)coords={lat:Number(manualLat),lng:Number(manualLng)};
+  if(!coords&&mapLink){
+    $('mapHint').textContent='Llegint l’enllaç de Google Maps...';
+    try{const resolved=await resolveMapLink(mapLink);if(resolved?.lat!==null&&resolved?.lng!==null)coords={lat:resolved.lat,lng:resolved.lng};}
+    catch(error){$('mapHint').textContent=error.message;return;}
+  }
+  if(!coords&&old&&typeof old.lat==='number'&&typeof old.lng==='number')coords={lat:old.lat,lng:old.lng};
   if(!coords){$('mapHint').textContent='Buscant la ubicació...';coords=await geocode([name,address,town].filter(Boolean).join(', '));}
   const now=new Date().toISOString();
-  const item={id:id||crypto.randomUUID(),name,town,address,status:$('status').value,price:$('price').value,cuisine:$('cuisine').value.trim(),notes:$('notes').value.trim(),favorite:$('favorite').checked,photo:currentPhotoData,visits:old?.visits||[],lat:coords?.lat??null,lng:coords?.lng??null,createdAt:old?.createdAt||now,updatedAt:now};
+  const item={id:id||crypto.randomUUID(),name,town,address,mapLink,status:$('status').value,price:$('price').value,cuisine:$('cuisine').value.trim(),notes:$('notes').value.trim(),favorite:$('favorite').checked,photo:currentPhotoData,visits:old?.visits||[],lat:coords?.lat??null,lng:coords?.lng??null,createdAt:old?.createdAt||now,updatedAt:now};
   if(id)restaurants=restaurants.map(r=>r.id===id?item:r);else restaurants.unshift(item);
   $('restaurantDialog').close();$('mapHint').textContent=coords?'Ubicació trobada':'No s’ha pogut trobar l’adreça; pots editar-la més endavant';selectedId=item.id;save();
   if(coords){map.setView([coords.lat,coords.lng],13);markers.get(item.id)?.openPopup();}
