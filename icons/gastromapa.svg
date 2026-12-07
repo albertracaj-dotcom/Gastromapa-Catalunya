@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#24594c"/><stop offset="1" stop-color="#102c28"/></linearGradient>
- <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe18a"/><stop offset="1" stop-color="#d9a83e"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <clipPath id="flag"><path d="M92 310 Q170 292 256 310 T420 310 L420 395 Q338 378 256 395 T92 395Z"/></clipPath>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#087b83"/><stop offset=".42" stop-color="#07505a"/><stop offset="1" stop-color="#062c29"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#d8f3f0"/><stop offset=".45" stop-color="#237d9a"/><stop offset="1" stop-color="#10465a"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff1ce"/><stop offset="1" stop-color="#e4c78c"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="round"><rect width="512" height="512" rx="54"/></clipPath>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="210" r="176" fill="#ffffff" opacity=".045"/>
-<!-- Catalan landscape -->
-<path d="M0 278 72 220 118 245 177 184 232 245 286 210 345 252 405 198 512 266V365H0Z" fill="#173e39"/>
-<path d="M0 300 78 258 132 279 194 230 254 276 319 238 384 281 450 236 512 278V386H0Z" fill="#28604d"/>
-<path d="M0 333 Q100 294 192 329 T384 322 T512 326V420H0Z" fill="#4d7848"/>
-<path d="M0 365 Q90 332 180 360 T360 356 T512 359V430H0Z" fill="#78924b"/>
-<!-- map pin -->
+<g clip-path="url(#round)">
+<rect width="512" height="512" fill="url(#bg)"/>
+<path d="M0 250 65 179 110 210 184 112 248 191 310 126 377 198 435 145 512 218V360H0Z" fill="url(#mount)"/>
+<path d="m120 213 64-101 31 43-31-15-20 27-16-6-28 52m100-22 90-65 56 70-56-26-26 16-28-19-36 24Z" fill="#eff8ee"/>
+<path d="M0 263 64 218 112 243 172 194 228 242 291 203 354 248 417 211 512 260V390H0Z" fill="#174c46"/>
+<path d="M0 306Q88 264 174 294T343 292T512 290V430H0Z" fill="#326b45"/>
+<path d="M0 350Q100 306 190 342T370 330T512 341V440H0Z" fill="#75904a"/>
+<path d="M0 375Q90 345 180 370T360 365T512 370V445H0Z" fill="#9ba34d"/>
+<!-- vineyard rows -->
+<g fill="none" stroke="#d4bd49" stroke-width="5" opacity=".9"><path d="M-20 390Q90 330 210 385"/><path d="M-20 407Q90 347 210 402"/><path d="M-20 424Q90 364 210 419"/><path d="M-20 441Q90 381 210 436"/></g>
+<!-- village -->
+<g fill="#e7c58c"><path d="M325 303h38v39h-38zM365 290h48v52h-48zM410 309h37v33h-37z"/><path d="M376 276h12v-27h10v27zM370 290l19-17 19 17z"/></g><g fill="#9b5638"><path d="m320 304 24-19 24 19zM360 292l29-23 29 23zM406 310l22-18 22 18z"/></g>
+<!-- culinary map pin -->
 <g filter="url(#shadow)">
- <path d="M256 42c-65 0-117 52-117 117 0 87 117 184 117 184s117-97 117-184C373 94 321 42 256 42Z" fill="#f7f0dc"/>
- <path d="M256 56c-57 0-103 46-103 103 0 69 83 151 103 170 20-19 103-101 103-170 0-57-46-103-103-103Z" fill="#c92f2f"/>
- <circle cx="256" cy="158" r="70" fill="#fff5df"/>
- <path d="M211 143c0-17 13-30 30-30 7-18 33-18 40 0 17 0 30 13 30 30v10h-100Z" fill="#d8b66a"/>
- <path d="M225 172v48m62-48v48M225 194h62" stroke="#173e39" stroke-width="9" stroke-linecap="round"/>
- <path d="m229 221 27 24 27-24" fill="none" stroke="#173e39" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M256 33c-70 0-126 56-126 126 0 93 126 211 126 211s126-118 126-211C382 89 326 33 256 33Z" fill="#fff3db"/>
+ <path d="M256 48c-61 0-110 49-110 110 0 75 90 166 110 186 20-20 110-111 110-186 0-61-49-110-110-110Z" fill="#d71920"/>
+ <path d="M192 162c0-25 20-45 45-45 9-27 49-27 58 0 25 0 45 20 45 45v20H192Z" fill="url(#gold)"/>
+ <path d="M195 192q61-27 122 0v67q-61 34-122 0Z" fill="#fff0d3"/>
+ <g stroke="#182d29" stroke-width="9" stroke-linecap="round" fill="none"><path d="m215 205 39 52m-30-63 39 52m-20-62 39 52"/><path d="m302 204-49 63m58-54-49 63"/></g>
 </g>
-<!-- Senyera: yellow field plus exactly four red stripes -->
-<g clip-path="url(#flag)">
- <rect x="88" y="302" width="336" height="104" fill="#f6cf45"/>
- <path d="M82 316H430 M82 338H430 M82 360H430 M82 382H430" stroke="#c62828" stroke-width="13" stroke-linecap="butt"/>
-</g>
-<path d="M92 310 Q170 292 256 310 T420 310 L420 395 Q338 378 256 395 T92 395Z" fill="none" stroke="#ffe8a0" stroke-width="4"/>
-<!-- wordmark -->
-<text x="256" y="451" text-anchor="middle" fill="#fff2d6" font-family="Georgia,serif" font-size="47" font-weight="bold" letter-spacing="-2">GastroMapa</text>
-<text x="256" y="481" text-anchor="middle" fill="#f4cf67" font-family="Arial,sans-serif" font-size="17" font-weight="bold" letter-spacing="7">CATALUNYA</text>
-</svg>
+<text x="256" y="431" text-anchor="middle" fill="#fff0d2" font-family="Georgia,serif" font-size="48" font-weight="bold" letter-spacing="-2">GastroMapa</text>
+<path d="M74 452h88m188 0h88" stroke="#e21d2b" stroke-width="5" stroke-linecap="round"/>
+<text x="256" y="469" text-anchor="middle" fill="#fff0d2" font-family="Arial,sans-serif" font-size="16" font-weight="bold" letter-spacing="7">CATALUNYA</text>
+<g fill="none" stroke="#d5bb68" stroke-width="3" stroke-linecap="round"><path d="M191 490q30-20 65-5 35-15 65 5"/><path d="m218 479-12-10m23 8-2-14m55 16 13-11m-23 8 2-14"/></g>
+</g></svg>
