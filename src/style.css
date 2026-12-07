@@ -51,3 +51,5 @@ body{color:#14251c}
 .card-copy strong,.list-heading h3{color:#172b20}
 .status-label{font-weight:800}
 .map-toolbar{color:#263b2e}
+
+.gps-welcome{position:fixed;inset:0;z-index:3000;background:#10251dcc;display:grid;place-items:center;padding:20px}.gps-welcome.hidden{display:none}.gps-card{width:min(100%,360px);background:#fff;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 20px 70px #0005}.gps-symbol{font-size:38px;color:#2876d2}.gps-card h2{font:500 25px Georgia,serif;color:#183c32;margin:10px 0}.gps-card p{font-size:14px;line-height:1.5;color:#56665c}.gps-actions{display:flex;justify-content:center;gap:10px;margin-top:22px}.gps-actions button{font-size:13px;padding:12px 18px}
