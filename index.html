@@ -64,7 +64,7 @@
         <h3>Historial de visites</h3>
         <div class="form-row">
           <label>Data de la visita<input type="date" id="visitDate" /></label>
-          <label>Valoració<select id="visitRating"><option value="">Sense valoració</option><option value="5">★★★★★ Excel·lent</option><option value="4">★★★★ Molt bé</option><option value="3">★★★ Bé</option><option value="2">★★ Millorable</option><option value="1">★ No m'ha convençut</option></select></label>
+          <label>Valoració del restaurant<div id="visitStars" class="star-rating" role="group" aria-label="Valora el restaurant de 1 a 5 estrelles"><button type="button" data-rating="1" aria-label="1 estrella">★</button><button type="button" data-rating="2" aria-label="2 estrelles">★</button><button type="button" data-rating="3" aria-label="3 estrelles">★</button><button type="button" data-rating="4" aria-label="4 estrelles">★</button><button type="button" data-rating="5" aria-label="5 estrelles">★</button></div><select id="visitRating" class="rating-value" aria-label="Valoració seleccionada"><option value="">Sense valoració</option><option value="1">1 estrella</option><option value="2">2 estrelles</option><option value="3">3 estrelles</option><option value="4">4 estrelles</option><option value="5">5 estrelles</option></select></label>
         </div>
         <label>Comentari de la visita<textarea id="visitNote" rows="2" placeholder="Què vas menjar? Com va anar?"></textarea></label>
         <button type="button" id="addVisit" class="secondary visit-add">＋ Registrar visita</button>
