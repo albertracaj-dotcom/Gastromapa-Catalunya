@@ -251,9 +251,9 @@ $('fitVisibleMap').addEventListener('click',()=>{
   else{map.fitBounds(L.latLngBounds(visible.map(r=>[r.lat,r.lng])),{padding:[35,35],maxZoom:13});}
   $('mapHint').textContent=visible.length+' restaurant(s) enquadrats al mapa.';
 });
-$('nearbyButton').addEventListener('click',()=>{
+function requestUserLocation(){
   if(!navigator.geolocation){$('locationStatus').textContent='Aquest dispositiu no permet obtenir la ubicació.';return;}
-  $('locationStatus').textContent='Obtenint la teva ubicació...';
+  $('locationStatus').textContent='Demanant permís i obtenint la teva ubicació...';
   navigator.geolocation.getCurrentPosition(position=>{
     userPosition={lat:position.coords.latitude,lng:position.coords.longitude};sortByDistance=true;
     if(userLocationMarker)map.removeLayer(userLocationMarker);
@@ -267,9 +267,10 @@ $('nearbyButton').addEventListener('click',()=>{
     const bounds=L.latLngBounds([[userPosition.lat,userPosition.lng],...located.map(r=>[r.lat,r.lng])]);
     if(located.length)map.fitBounds(bounds,{padding:[35,35],maxZoom:12});else map.setView([userPosition.lat,userPosition.lng],15);
   },error=>{
-    $('locationStatus').textContent=error.code===1?'Cal permetre l’accés a la ubicació al navegador.':'No s’ha pogut obtenir la ubicació. Torna-ho a provar.';
+    $('locationStatus').textContent=error.code===1?'Has denegat l’accés a la ubicació. Pots activar-lo als permisos del navegador.':'No s’ha pogut obtenir la ubicació. Torna-ho a provar.';
   },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
-});
+}
+$('nearbyButton').addEventListener('click',requestUserLocation);
 $('shareRestaurant').addEventListener('click',async()=>{
   const r=restaurants.find(x=>x.id===$('restaurantId').value);
   if(!r)return;
@@ -292,5 +293,6 @@ $('directionsRestaurant').addEventListener('click',()=>{
   window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving`,'_blank','noopener');
 });
 render();
+requestUserLocation();
 locateSavedRestaurants();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
