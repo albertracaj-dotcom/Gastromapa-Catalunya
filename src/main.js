@@ -107,8 +107,8 @@ function render(){
   restaurants.forEach(r=>{
     if(typeof r.lat!=='number'||typeof r.lng!=='number')return;
     const marker=L.marker([r.lat,r.lng],{icon:makeIcon(r)}).bindPopup(popupContent(r));
-    const visible=items.some(item=>item.id===r.id);
-    if(visible)marker.addTo(map);
+    // El mapa manté tots els restaurants ubicats, independentment dels filtres de la llista.
+    marker.addTo(map);
     marker.on('click',()=>{selectedId=r.id;renderListOnly();});
     markers.set(r.id,marker);
   });
