@@ -118,7 +118,7 @@ function selectRestaurant(id,zoom=false){selectedId=id;const r=restaurants.find(
 function openForm(r=null){
   $('restaurantForm').reset();currentPhotoData=r?.photo||null;showPhotoPreview();$('restaurantId').value=r?.id||'';
   $('dialogTitle').textContent=r?'Editar restaurant':'Afegir restaurant';
-  $('name').value=r?.name||'';$('town').value=r?.town||'';$('address').value=r?.address||'';$('mapLink').value=r?.mapLink||'';$('latitude').value=typeof r?.lat==='number'?r.lat:'';$('longitude').value=typeof r?.lng==='number'?r.lng:'';
+  $('name').value=r?.name||'';$('town').value=r?.town||'';$('address').value=r?.address||'';$('mapLink').value=r?.mapLink||'';$('latitude').value=typeof r?.lat==='number'?r.lat:'';$('longitude').value=typeof r?.lng==='number'?r.lng:'';$('mapLinkStatus').textContent='';
   $('status').value=r?.status||'pending';$('price').value=r?.price||'';$('cuisine').value=r?.cuisine||'';$('notes').value=r?.notes||'';$('favorite').checked=Boolean(r?.favorite);$('visitDate').value=new Date().toISOString().slice(0,10);$('visitRating').value='';$('visitNote').value='';renderVisitHistory(r);$('visitSection').classList.toggle('hidden',!r);
   $('deleteRestaurant').classList.toggle('hidden',!r);
   $('directionsRestaurant').classList.toggle('hidden',!r||typeof r.lat!=='number'||typeof r.lng!=='number');
@@ -128,21 +128,34 @@ function openForm(r=null){
 window.editRestaurant=id=>openForm(restaurants.find(r=>r.id===id));
 async function resolveMapLink(link){
   if(!link.trim())return null;
+  const extract=(value)=>{
+    if(!value)return null;
+    const patterns=[
+      /!3d(-?\\d+(?:\\.\\d+)?)!4d(-?\\d+(?:\\.\\d+)?)/i,
+      /@(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)/,
+      /[?&](?:q|query)=(-?\\d+(?:\\.\\d+)?)[,%2C]+(-?\\d+(?:\\.\\d+)?)/i
+    ];
+    for(const pattern of patterns){
+      const match=value.match(pattern);
+      if(match){
+        const lat=Number(match[1]),lng=Number(match[2]);
+        if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng};
+      }
+    }
+    return null;
+  };
+  const direct=extract(link);
+  if(direct)return {...direct,fullLink:link};
   try{
     const response=await fetch('https://mapu.retiolus.net/unshortener?link='+encodeURIComponent(link.trim()),{headers:{'Accept':'application/json'}});
-    if(!response.ok)throw new Error('No s’ha pogut llegir l’enllaç.');
+    if(!response.ok)return null;
     const data=await response.json();
     const full=data.full_link||link;
-    let lat=Number(data.lat),lng=Number(data.long??data.lng);
-    if(!Number.isFinite(lat)||!Number.isFinite(lng)){
-      const pin=full.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
-      const query=full.match(/[?&](?:q|query)=(-?\d+(?:\.\d+)?)[,%2C]+(-?\d+(?:\.\d+)?)/i);
-      const match=pin||query;
-      if(match){lat=Number(match[1]);lng=Number(match[2]);}
-    }
+    const lat=Number(data.lat),lng=Number(data.long??data.lng);
     if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng,fullLink:full};
-    return {lat:null,lng:null,fullLink:full};
-  }catch(error){throw new Error('No s’ha pogut interpretar l’enllaç. Comprova que sigui un enllaç públic de Google Maps.');}
+    const parsed=extract(full);
+    return parsed?{...parsed,fullLink:full}:null;
+  }catch{return null;}
 }
 async function geocode(query){
   if(!query.trim())return null;
@@ -198,8 +211,8 @@ $('restaurantForm').addEventListener('submit',async e=>{
   if(manualLat!==''&&manualLng!==''&&Number.isFinite(Number(manualLat))&&Number.isFinite(Number(manualLng))&&Math.abs(Number(manualLat))<=90&&Math.abs(Number(manualLng))<=180)coords={lat:Number(manualLat),lng:Number(manualLng)};
   if(!coords&&mapLink){
     $('mapHint').textContent='Llegint l’enllaç de Google Maps...';
-    try{const resolved=await resolveMapLink(mapLink);if(resolved?.lat!==null&&resolved?.lng!==null)coords={lat:resolved.lat,lng:resolved.lng};}
-    catch(error){$('mapHint').textContent=error.message;return;}
+    const resolved=await resolveMapLink(mapLink);if(resolved)coords={lat:resolved.lat,lng:resolved.lng};
+    if(!coords){$('mapLinkStatus').textContent='No he pogut obtenir les coordenades d’aquest enllaç. Introdueix la latitud i la longitud manualment i torna a desar. L’enllaç es conservarà.';$('latitude').focus();return;}
   }
   if(!coords&&old&&typeof old.lat==='number'&&typeof old.lng==='number')coords={lat:old.lat,lng:old.lng};
   if(!coords){$('mapHint').textContent='Buscant la ubicació...';coords=await geocode([name,address,town].filter(Boolean).join(', '));}
