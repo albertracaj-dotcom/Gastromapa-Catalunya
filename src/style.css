@@ -154,3 +154,47 @@ label{font-size:15px}label input:not([type=checkbox]),label select,label textare
  label{font-size:15px}
  .form-actions button{font-size:14px;padding:13px 15px}
 }
+
+
+/* Mida de lectura extra gran, ajustada a petició */
+body{font-size:20px}
+.brand h1{font-size:27px}.brand p{font-size:12px}
+.primary,.secondary,.danger{font-size:17px;padding:14px 19px}
+.intro h2{font-size:39px}.eyebrow{font-size:13px}
+.muted{font-size:18px}
+.stats strong{font-size:32px}.stats span{font-size:13px}
+.search-wrap input{font-size:19px}
+.filter{font-size:16px;padding:10px 14px}
+.advanced-filters select{font-size:16px;padding:12px}
+.nearby-button{font-size:16px;padding:13px}
+.location-status{font-size:15px}
+.list-heading h3{font-size:21px}.list-heading span{font-size:14px}
+.card-copy strong{font-size:19px}.card-copy small{font-size:16px}
+.status-label{font-size:15px}.card-rating{font-size:18px}.card-rating .rating-number{font-size:15px}
+.legend span{font-size:15px}
+.map-toolbar{font-size:17px}.map-toolbar span:last-child{font-size:15px}
+footer{font-size:16px}
+label{font-size:17px}label input:not([type=checkbox]),label select,label textarea{font-size:18px;padding:14px}
+.photo-help,.small-note{font-size:15px}
+.visit-entry-head{font-size:16px}.visit-entry p,.visit-empty{font-size:16px}
+@media(max-width:800px){
+ .brand h1{font-size:27px}.brand p{font-size:11px}
+ .search-wrap{padding:15px}.search-wrap input{font-size:20px}
+ .filters .filter{font-size:16px;min-height:50px;padding:12px 16px}
+ .advanced-filters select{font-size:16px;padding:13px 11px}
+ .nearby-button{font-size:16px;padding:14px}
+ .location-status{font-size:15px;line-height:1.5}
+ .list-heading h3{font-size:22px}
+ .restaurant-card{min-height:84px;padding:13px 14px;gap:12px}
+ .card-photo{width:52px;height:52px}
+ .card-copy strong{font-size:20px}
+ .card-copy small{font-size:16px;margin-top:5px}
+ .status-label{font-size:15px;margin-top:7px}
+ .card-rating{font-size:18px;margin-top:6px}
+ .card-rating .rating-number{font-size:15px}
+ .legend span{font-size:15px}
+ .map-toolbar{font-size:17px}.map-toolbar span:last-child{font-size:14px}
+ footer{font-size:16px;line-height:1.6}
+ label{font-size:17px}
+ .form-actions button{font-size:16px;padding:14px 16px}
+}
