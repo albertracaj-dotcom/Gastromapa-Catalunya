@@ -53,3 +53,10 @@ body{color:#14251c}
 .map-toolbar{color:#263b2e}
 
 .gps-welcome{position:fixed;inset:0;z-index:3000;background:#10251dcc;display:grid;place-items:center;padding:20px}.gps-welcome.hidden{display:none}.gps-card{width:min(100%,360px);background:#fff;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 20px 70px #0005}.gps-symbol{font-size:38px;color:#2876d2}.gps-card h2{font:500 25px Georgia,serif;color:#183c32;margin:10px 0}.gps-card p{font-size:14px;line-height:1.5;color:#56665c}.gps-actions{display:flex;justify-content:center;gap:10px;margin-top:22px}.gps-actions button{font-size:13px;padding:12px 18px}
+
+/* Valoració tàctil amb estrelles */
+.star-rating{display:flex;align-items:center;gap:5px;padding:3px 0 7px}
+.star-rating button{border:0;background:transparent;color:#cbd2c9;font-size:32px;line-height:1;padding:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.star-rating button.selected{color:#d5a62e}
+.star-rating button:focus-visible{outline:2px solid #315b40;outline-offset:2px;border-radius:5px}
+.rating-value{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
