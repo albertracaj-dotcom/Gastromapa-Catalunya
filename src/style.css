@@ -206,3 +206,26 @@ label{font-size:17px}label input:not([type=checkbox]),label select,label textare
   .sidebar{height:min(86vh,900px);min-height:680px}
   .restaurant-list{min-height:380px;max-height:none;overflow-y:auto}
 }
+
+
+/* Les quatre filtres principals en una sola línia al mòbil */
+@media(max-width:800px){
+  .filters{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+    padding:4px 12px 12px;
+    align-items:stretch;
+  }
+  .filters .filter{
+    width:100%;
+    min-width:0;
+    min-height:42px;
+    padding:8px 2px;
+    font-size:clamp(10px,2.9vw,13px);
+    line-height:1.15;
+    white-space:nowrap;
+    border-radius:14px;
+    flex:none;
+  }
+}
