@@ -109,3 +109,48 @@ label{font-size:13px}label input:not([type=checkbox]),label select,label textare
  label{font-size:13px}
  .form-actions button{font-size:12px;padding:11px 12px}
 }
+
+
+/* Segon augment de mida: prioritat a la lectura en pantalles petites */
+body{font-size:18px}
+.brand h1{font-size:24px}.brand p{font-size:11px}
+.primary,.secondary,.danger{font-size:15px;padding:13px 17px}
+.intro h2{font-size:35px}.eyebrow{font-size:12px}
+.muted{font-size:16px}
+.stats strong{font-size:28px}.stats span{font-size:12px}
+.search-wrap input{font-size:17px}
+.filter{font-size:14px;padding:9px 13px}
+.advanced-filters select{font-size:14px;padding:10px}
+.nearby-button{font-size:14px;padding:11px}
+.location-status{font-size:13px}
+.list-heading h3{font-size:19px}.list-heading span{font-size:13px}
+.card-copy strong{font-size:16px}.card-copy small{font-size:14px}
+.status-label{font-size:13px}.card-rating{font-size:16px}.card-rating .rating-number{font-size:13px}
+.legend span{font-size:13px}
+.map-toolbar{font-size:15px}.map-toolbar span:last-child{font-size:13px}
+footer{font-size:14px}
+label{font-size:15px}label input:not([type=checkbox]),label select,label textarea{font-size:16px;padding:12px}
+.photo-help,.small-note{font-size:13px}
+.visit-entry-head{font-size:14px}.visit-entry p,.visit-empty{font-size:14px}
+@media(max-width:800px){
+ .topbar{min-height:78px}
+ .brand h1{font-size:24px}.brand p{font-size:10px}
+ .search-wrap{padding:14px}.search-wrap input{font-size:18px}
+ .filters .filter{font-size:14px;min-height:46px;padding:11px 15px}
+ .advanced-filters select{font-size:14px;padding:12px 10px}
+ .nearby-button{font-size:14px;padding:12px}
+ .location-status{font-size:13px;line-height:1.45}
+ .list-heading h3{font-size:20px}
+ .restaurant-card{min-height:76px;padding:12px 13px;gap:11px}
+ .card-photo{width:48px;height:48px}
+ .card-copy strong{font-size:17px}
+ .card-copy small{font-size:14px;margin-top:4px}
+ .status-label{font-size:13px;margin-top:6px}
+ .card-rating{font-size:16px;margin-top:5px}
+ .card-rating .rating-number{font-size:13px}
+ .legend span{font-size:13px}
+ .map-toolbar{font-size:15px}.map-toolbar span:last-child{font-size:12px}
+ footer{font-size:14px;line-height:1.55}
+ label{font-size:15px}
+ .form-actions button{font-size:14px;padding:13px 15px}
+}
