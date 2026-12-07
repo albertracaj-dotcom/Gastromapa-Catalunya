@@ -198,3 +198,11 @@ label{font-size:17px}label input:not([type=checkbox]),label select,label textare
  label{font-size:17px}
  .form-actions button{font-size:16px;padding:14px 16px}
 }
+
+
+/* Més espai per veure restaurants a la pàgina principal en mòbils */
+@media(max-width:800px){
+  .map-panel{height:36vh;min-height:250px}
+  .sidebar{height:min(86vh,900px);min-height:680px}
+  .restaurant-list{min-height:380px;max-height:none;overflow-y:auto}
+}
