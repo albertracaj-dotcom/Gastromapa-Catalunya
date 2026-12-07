@@ -49,8 +49,15 @@ with check (id = 1 and exists (
   select 1 from public.gastromapa_members m where m.user_id = auth.uid()
 ));
 
-grant select on public.gastromapa_members to authenticated;
-grant select, insert, update on public.gastromapa_shared to authenticated;
+drop policy if exists "Approved members can delete shared restaurants" on public.gastromapa_shared;
+create policy "Approved members can delete shared restaurants"
+on public.gastromapa_shared for delete
+to authenticated
+using (exists (
+  select 1 from public.gastromapa_members m where m.user_id = auth.uid()
+));
 
--- No hi ha cap política d'esborrat ni d'alta de membres per als usuaris.
--- Els tres comptes s'autoritzaran explícitament en un pas posterior.
+grant select on public.gastromapa_members to authenticated;
+grant select, insert, update, delete on public.gastromapa_shared to authenticated;
+
+-- L'alta de membres es farà explícitament en un pas posterior.
