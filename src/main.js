@@ -131,9 +131,9 @@ async function resolveMapLink(link){
   const extract=(value)=>{
     if(!value)return null;
     const patterns=[
-      /!3d(-?\\d+(?:\\.\\d+)?)!4d(-?\\d+(?:\\.\\d+)?)/i,
-      /@(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)/,
-      /[?&](?:q|query)=(-?\\d+(?:\\.\\d+)?)[,%2C]+(-?\\d+(?:\\.\\d+)?)/i
+      /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/i,
+      /@(-?\d+(?:\.\d+)?),\\s*(-?\d+(?:\.\d+)?)/,
+      /[?&](?:q|query)=(-?\d+(?:\.\d+)?)[,%2C]+(-?\d+(?:\.\d+)?)/i
     ];
     for(const pattern of patterns){
       const match=value.match(pattern);
