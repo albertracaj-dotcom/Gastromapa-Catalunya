@@ -263,7 +263,7 @@ function requestUserLocation(){
     if(userAccuracyCircle)map.removeLayer(userAccuracyCircle);
     userAccuracyCircle=L.circle([userPosition.lat,userPosition.lng],{radius:Math.max(20,position.coords.accuracy||50),color:'#1677e8',weight:1,fillColor:'#1677e8',fillOpacity:.10,interactive:false}).addTo(map);
     userLocationMarker=L.circleMarker([userPosition.lat,userPosition.lng],{radius:9,color:'#fff',weight:3,fillColor:'#1677e8',fillOpacity:1}).addTo(map).bindPopup('<strong>La meva ubicació actual</strong>');
-    $('nearbyButton').classList.add('active');$('locationStatus').textContent='La teva ubicació apareix al mapa. Restaurants ordenats per distància.';
+    $('nearbyButton').classList.add('active');$('locationStatus').textContent='La teva ubicació apareix al mapa.';
     $('mapHint').textContent='Punt blau: la teva ubicació actual.';
     render();
     const located=restaurants.filter(r=>typeof r.lat==='number'&&typeof r.lng==='number');
