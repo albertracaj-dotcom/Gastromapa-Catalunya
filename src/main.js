@@ -2,7 +2,7 @@ const STORAGE_KEY = 'gastromapa-restaurants-v1';
 const map = L.map('map', { scrollWheelZoom: true }).setView([41.75, 1.55], 7);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }).addTo(map);
 map.setMaxBounds([[39.8,-0.5],[43.5,4.2]]);
-let restaurants = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').map(r => ({ ...r, favorite: Boolean(r.favorite), householdId: null, createdBy: null, updatedAt: r.updatedAt ?? r.createdAt ?? new Date().toISOString(), visits: Array.isArray(r.visits) ? r.visits : [] }));
+let restaurants = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').map(r => ({ ...r, lat: r.lat !== null && r.lat !== '' && Number.isFinite(Number(r.lat)) ? Number(r.lat) : null, lng: r.lng !== null && r.lng !== '' && Number.isFinite(Number(r.lng)) ? Number(r.lng) : null, favorite: Boolean(r.favorite), householdId: null, createdBy: null, updatedAt: r.updatedAt ?? r.createdAt ?? new Date().toISOString(), visits: Array.isArray(r.visits) ? r.visits : [] }));
 let activeFilter = 'all';
 let selectedId = null;
 let userPosition = null;
@@ -128,7 +128,48 @@ function openForm(r=null){
 window.editRestaurant=id=>openForm(restaurants.find(r=>r.id===id));
 async function geocode(query){
   if(!query.trim())return null;
-  try{const url=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&q=${encodeURIComponent(query+', Catalunya')}`;const res=await fetch(url,{headers:{'Accept-Language':'ca'}});if(!res.ok)return null;const data=await res.json();return data[0]?{lat:Number(data[0].lat),lng:Number(data[0].lon)}:null;}catch{return null;}
+  const searches=[query+', Catalunya, Espanya',query+', Espanya'];
+  for(const term of searches){
+    try{
+      const url=`https://photon.komoot.io/api/?limit=5&lang=ca&q=${encodeURIComponent(term)}`;
+      const res=await fetch(url,{headers:{'Accept':'application/json'}});
+      if(!res.ok)continue;
+      const data=await res.json();
+      const feature=data.features?.find(f=>Array.isArray(f.geometry?.coordinates)&&f.geometry.coordinates.length>=2);
+      if(feature){
+        const [lng,lat]=feature.geometry.coordinates.map(Number);
+        if(Number.isFinite(lat)&&Number.isFinite(lng))return {lat,lng};
+      }
+    }catch{}
+  }
+  try{
+    const url=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&q=${encodeURIComponent(query+', Catalunya')}`;
+    const res=await fetch(url,{headers:{'Accept-Language':'ca'}});
+    if(res.ok){const data=await res.json();if(data[0])return {lat:Number(data[0].lat),lng:Number(data[0].lon)};}
+  }catch{}
+  return null;
+}
+async function locateSavedRestaurants(){
+  let changed=false;
+  for(const r of restaurants){
+    if(typeof r.lat==='number'&&typeof r.lng==='number')continue;
+    const query=[r.name,r.address,r.town].filter(Boolean).join(', ');
+    if(!query)continue;
+    const coords=await geocode(query);
+    if(coords){r.lat=coords.lat;r.lng=coords.lng;changed=true;}
+    await new Promise(resolve=>setTimeout(resolve,350));
+  }
+  if(changed){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(restaurants));
+    render();
+    const located=restaurants.filter(r=>typeof r.lat==='number'&&typeof r.lng==='number');
+    if(located.length){
+      const bounds=L.latLngBounds(located.map(r=>[r.lat,r.lng]));
+      if(located.length===1)map.setView([located[0].lat,located[0].lng],13);
+      else map.fitBounds(bounds,{padding:[30,30],maxZoom:12});
+    }
+    $('mapHint').textContent='Ubicacions dels restaurants actualitzades al mapa.';
+  }
 }
 $('restaurantForm').addEventListener('submit',async e=>{
   e.preventDefault();const id=$('restaurantId').value;const old=restaurants.find(r=>r.id===id);
@@ -203,4 +244,5 @@ $('directionsRestaurant').addEventListener('click',()=>{
   window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving`,'_blank','noopener');
 });
 render();
+locateSavedRestaurants();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
