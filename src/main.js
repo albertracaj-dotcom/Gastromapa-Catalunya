@@ -1,3 +1,9 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL = 'https://vxwnxqrbvnvsjnvdhogi.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_yJDggNk6P42v2NIbKEWjLA_5FwW24zK';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let cloudReady = false;
+let cloudChannel = null;
 const STORAGE_KEY = 'gastromapa-restaurants-v1';
 const map = L.map('map', { scrollWheelZoom: true }).setView([41.75, 1.55], 7);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }).addTo(map);
@@ -15,11 +21,15 @@ const $ = id => document.getElementById(id);
 const colors = { pending:'#d97859', visited:'#46936d', favorite:'#d2a443' };
 const statusText = { pending:'Vull anar-hi', visited:'Ja visitat' };
 
-function save(){
+async function save(){
   const now = new Date().toISOString();
   restaurants = restaurants.map(r => ({ ...r, updatedAt: now, householdId: null, createdBy: null }));
   localStorage.setItem(STORAGE_KEY, JSON.stringify(restaurants));
   render();
+  if(cloudReady){
+    const {error}=await supabase.from('gastromapa_shared').upsert({id:1,restaurants,updated_at:now,updated_by:(await supabase.auth.getUser()).data.user?.id},{onConflict:'id'});
+    if(error){$('mapHint').textContent='Canvis desats al dispositiu, però no s’han pogut sincronitzar: '+error.message;}
+  }
 }
 function distanceKm(a,b){
   const rad = n => n * Math.PI / 180;
@@ -300,4 +310,51 @@ const gpsWelcome=$('gpsWelcome');
 $('gpsAllow').addEventListener('click',()=>{gpsWelcome.classList.add('hidden');requestUserLocation();});
 $('gpsLater').addEventListener('click',()=>gpsWelcome.classList.add('hidden'));
 locateSavedRestaurants();
+
+async function startSharedSession(session){
+  cloudReady=false;
+  $('authMessage').textContent='Comprovant els permisos del compte...';
+  const user=session.user;
+  const {data:member,error:memberError}=await supabase.from('gastromapa_members').select('user_id').eq('user_id',user.id).maybeSingle();
+  if(memberError||!member){
+    await supabase.auth.signOut();
+    $('authMessage').textContent='Aquest correu encara no està autoritzat a GastroMapa. Demana que s’hi afegeixi.';
+    $('authGate').classList.remove('hidden');return;
+  }
+  const {data:shared,error}=await supabase.from('gastromapa_shared').select('restaurants').eq('id',1).maybeSingle();
+  if(error){$('authMessage').textContent='No s’han pogut carregar les dades compartides: '+error.message;return;}
+  const local=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  const cloud=Array.isArray(shared?.restaurants)?shared.restaurants:[];
+  if(!cloud.length&&local.length){
+    const {error:writeError}=await supabase.from('gastromapa_shared').upsert({id:1,restaurants:local,updated_at:new Date().toISOString(),updated_by:user.id},{onConflict:'id'});
+    if(writeError){$('authMessage').textContent='No s’han pogut importar els restaurants d’aquest dispositiu: '+writeError.message;return;}
+    restaurants=local;
+  }else{
+    restaurants=cloud.map(r=>({...r,lat:r.lat!=null&&Number.isFinite(Number(r.lat))?Number(r.lat):null,lng:r.lng!=null&&Number.isFinite(Number(r.lng))?Number(r.lng):null,favorite:Boolean(r.favorite),visits:Array.isArray(r.visits)?r.visits:[]}));
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(restaurants));
+  }
+  cloudReady=true;
+  $('authGate').classList.add('hidden');
+  $('mapHint').textContent='Connectat a l’espai compartit. Les dades se sincronitzen.';
+  render();
+  if(cloudChannel)supabase.removeChannel(cloudChannel);
+  cloudChannel=supabase.channel('gastromapa-shared-changes').on('postgres_changes',{event:'UPDATE',schema:'public',table:'gastromapa_shared',filter:'id=eq.1'},payload=>{
+    if(!cloudReady)return;
+    const incoming=Array.isArray(payload.new.restaurants)?payload.new.restaurants:[];
+    if(JSON.stringify(incoming)!==JSON.stringify(restaurants)){
+      restaurants=incoming.map(r=>({...r,lat:r.lat!=null&&Number.isFinite(Number(r.lat))?Number(r.lat):null,lng:r.lng!=null&&Number.isFinite(Number(r.lng))?Number(r.lng):null,visits:Array.isArray(r.visits)?r.visits:[]}));
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(restaurants));render();$('mapHint').textContent='Dades actualitzades per un altre membre.';
+    }
+  }).subscribe();
+}
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();const email=$('authEmail').value.trim();
+  $('authSubmit').disabled=true;$('authMessage').textContent='Enviant l’enllaç...';
+  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});
+  $('authSubmit').disabled=false;
+  $('authMessage').textContent=error?'No s’ha pogut enviar: '+error.message:'T’hem enviat un enllaç al correu. Obre’l en aquest mateix dispositiu per entrar.';
+});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>startSharedSession(session),0);else{cloudReady=false;$('authGate').classList.remove('hidden');}});
+const {data:{session}}=await supabase.auth.getSession();
+if(session)await startSharedSession(session);else $('authGate').classList.remove('hidden');
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
