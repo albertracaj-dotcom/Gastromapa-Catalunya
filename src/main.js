@@ -148,7 +148,19 @@ $('closeDialog').addEventListener('click',()=>$('restaurantDialog').close());
 $('cancelDialog').addEventListener('click',()=>$('restaurantDialog').close());
 $('filterText').addEventListener('input',render);
 ['filterTown','filterCuisine','filterPrice'].forEach(id=>$(id).addEventListener('change',render));
-document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeFilter=b.dataset.filter;render();}));
+const filterBar=document.querySelector('.filters');
+filterBar.addEventListener('click',event=>{
+  const button=event.target.closest('button.filter');
+  if(!button||!filterBar.contains(button))return;
+  event.preventDefault();
+  activeFilter=button.dataset.filter||'all';
+  filterBar.querySelectorAll('button.filter').forEach(item=>{
+    const active=item===button;
+    item.classList.toggle('active',active);
+    item.setAttribute('aria-pressed',String(active));
+  });
+  render();
+});
 $('fitVisibleMap').addEventListener('click',()=>{
   const visible=visibleItems().filter(r=>typeof r.lat==='number'&&typeof r.lng==='number');
   if(!visible.length){$('mapHint').textContent='No hi ha restaurants amb ubicació dins dels resultats actuals.';return;}
