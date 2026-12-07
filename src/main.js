@@ -293,6 +293,8 @@ $('directionsRestaurant').addEventListener('click',()=>{
   window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving`,'_blank','noopener');
 });
 render();
-requestUserLocation();
+const gpsWelcome=$('gpsWelcome');
+$('gpsAllow').addEventListener('click',()=>{gpsWelcome.classList.add('hidden');requestUserLocation();});
+$('gpsLater').addEventListener('click',()=>gpsWelcome.classList.add('hidden'));
 locateSavedRestaurants();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
