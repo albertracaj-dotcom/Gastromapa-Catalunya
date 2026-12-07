@@ -1,11 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#183c32"/>
-  <rect x="70" y="92" width="372" height="328" rx="58" fill="#f3d36a"/>
-  <g fill="#c62828">
-    <rect x="112" y="142" width="288" height="34" rx="8"/>
-    <rect x="112" y="208" width="288" height="34" rx="8"/>
-    <rect x="112" y="274" width="288" height="34" rx="8"/>
-    <rect x="112" y="340" width="288" height="34" rx="8"/>
-  </g>
-  <path d="M256 42c-32 0-58 26-58 58h116c0-32-26-58-58-58z" fill="#d7bd75"/>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#24594c"/><stop offset="1" stop-color="#102c28"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe18a"/><stop offset="1" stop-color="#d9a83e"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="flag"><path d="M92 310 Q170 292 256 310 T420 310 L420 395 Q338 378 256 395 T92 395Z"/></clipPath>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="210" r="176" fill="#ffffff" opacity=".045"/>
+<!-- Catalan landscape -->
+<path d="M0 278 72 220 118 245 177 184 232 245 286 210 345 252 405 198 512 266V365H0Z" fill="#173e39"/>
+<path d="M0 300 78 258 132 279 194 230 254 276 319 238 384 281 450 236 512 278V386H0Z" fill="#28604d"/>
+<path d="M0 333 Q100 294 192 329 T384 322 T512 326V420H0Z" fill="#4d7848"/>
+<path d="M0 365 Q90 332 180 360 T360 356 T512 359V430H0Z" fill="#78924b"/>
+<!-- map pin -->
+<g filter="url(#shadow)">
+ <path d="M256 42c-65 0-117 52-117 117 0 87 117 184 117 184s117-97 117-184C373 94 321 42 256 42Z" fill="#f7f0dc"/>
+ <path d="M256 56c-57 0-103 46-103 103 0 69 83 151 103 170 20-19 103-101 103-170 0-57-46-103-103-103Z" fill="#c92f2f"/>
+ <circle cx="256" cy="158" r="70" fill="#fff5df"/>
+ <path d="M211 143c0-17 13-30 30-30 7-18 33-18 40 0 17 0 30 13 30 30v10h-100Z" fill="#d8b66a"/>
+ <path d="M225 172v48m62-48v48M225 194h62" stroke="#173e39" stroke-width="9" stroke-linecap="round"/>
+ <path d="m229 221 27 24 27-24" fill="none" stroke="#173e39" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<!-- Senyera: yellow field plus exactly four red stripes -->
+<g clip-path="url(#flag)">
+ <rect x="88" y="302" width="336" height="104" fill="#f6cf45"/>
+ <path d="M82 316H430 M82 338H430 M82 360H430 M82 382H430" stroke="#c62828" stroke-width="13" stroke-linecap="butt"/>
+</g>
+<path d="M92 310 Q170 292 256 310 T420 310 L420 395 Q338 378 256 395 T92 395Z" fill="none" stroke="#ffe8a0" stroke-width="4"/>
+<!-- wordmark -->
+<text x="256" y="451" text-anchor="middle" fill="#fff2d6" font-family="Georgia,serif" font-size="47" font-weight="bold" letter-spacing="-2">GastroMapa</text>
+<text x="256" y="481" text-anchor="middle" fill="#f4cf67" font-family="Arial,sans-serif" font-size="17" font-weight="bold" letter-spacing="7">CATALUNYA</text>
 </svg>
