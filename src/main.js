@@ -6,6 +6,8 @@ let restaurants = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').map(r =>
 let activeFilter = 'all';
 let selectedId = null;
 let userPosition = null;
+let userLocationMarker = null;
+let userAccuracyCircle = null;
 let sortByDistance = false;
 let currentPhotoData = null;
 const markers = new Map();
@@ -254,10 +256,16 @@ $('nearbyButton').addEventListener('click',()=>{
   $('locationStatus').textContent='Obtenint la teva ubicació...';
   navigator.geolocation.getCurrentPosition(position=>{
     userPosition={lat:position.coords.latitude,lng:position.coords.longitude};sortByDistance=true;
-    $('nearbyButton').classList.add('active');$('locationStatus').textContent='Restaurants ordenats per distància des de la teva ubicació.';
+    if(userLocationMarker)map.removeLayer(userLocationMarker);
+    if(userAccuracyCircle)map.removeLayer(userAccuracyCircle);
+    userAccuracyCircle=L.circle([userPosition.lat,userPosition.lng],{radius:Math.max(20,position.coords.accuracy||50),color:'#1677e8',weight:1,fillColor:'#1677e8',fillOpacity:.10,interactive:false}).addTo(map);
+    userLocationMarker=L.circleMarker([userPosition.lat,userPosition.lng],{radius:9,color:'#fff',weight:3,fillColor:'#1677e8',fillOpacity:1}).addTo(map).bindPopup('<strong>La meva ubicació actual</strong>');
+    $('nearbyButton').classList.add('active');$('locationStatus').textContent='La teva ubicació apareix al mapa. Restaurants ordenats per distància.';
+    $('mapHint').textContent='Punt blau: la teva ubicació actual.';
     render();
     const located=restaurants.filter(r=>typeof r.lat==='number'&&typeof r.lng==='number');
-    if(located.length){const bounds=L.latLngBounds(located.map(r=>[r.lat,r.lng]));bounds.extend([userPosition.lat,userPosition.lng]);map.fitBounds(bounds,{padding:[25,25],maxZoom:12});}
+    const bounds=L.latLngBounds([[userPosition.lat,userPosition.lng],...located.map(r=>[r.lat,r.lng])]);
+    if(located.length)map.fitBounds(bounds,{padding:[35,35],maxZoom:12});else map.setView([userPosition.lat,userPosition.lng],15);
   },error=>{
     $('locationStatus').textContent=error.code===1?'Cal permetre l’accés a la ubicació al navegador.':'No s’ha pogut obtenir la ubicació. Torna-ho a provar.';
   },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
