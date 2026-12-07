@@ -39,3 +39,15 @@
   .legend{padding:8px 12px;gap:9px}
   .legend span{font-size:9px}
 }
+
+
+/* Contrast reforçat: textos i pestanyes més foscos i llegibles */
+body{color:#14251c}
+.muted,.card-copy small,.location-status,.map-toolbar span:last-child,.legend span,
+.list-heading span,.stats span,.photo-help,.small-note,.visit-empty{color:#4d5b52}
+.filter{color:#263b2e;font-weight:650}
+.filter.active{color:#173b25;background:#e4eee3;border-color:#b9d0b9}
+.advanced-filters select{color:#263b2e}
+.card-copy strong,.list-heading h3{color:#172b20}
+.status-label{font-weight:800}
+.map-toolbar{color:#263b2e}
