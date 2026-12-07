@@ -64,3 +64,48 @@ body{color:#14251c}
 /* Estrelles visibles al costat de cada restaurant */
 .card-rating{color:#d2a12b;font-size:13px;letter-spacing:1px;line-height:1.2;white-space:nowrap;display:block;margin-top:5px}.card-rating .rating-number{color:#526257;font-size:10px;letter-spacing:0;margin-left:3px;font-weight:700}
 @media(max-width:800px){.card-rating{font-size:12px;margin-top:3px}.card-rating .rating-number{font-size:9px}}
+
+
+/* Tipografia més gran i llegible, especialment en mòbils */
+body{font-size:16px}
+.brand h1{font-size:21px}.brand p{font-size:10px}
+.primary,.secondary,.danger{font-size:13px}
+.eyebrow{font-size:11px}
+.muted{font-size:14px}
+.stats span{font-size:10px}
+.search-wrap input{font-size:14px}
+.filter{font-size:12px}
+.advanced-filters select{font-size:12px}
+.nearby-button{font-size:12px}
+.location-status{font-size:11px}
+.list-heading h3{font-size:16px}.list-heading span{font-size:11px}
+.card-copy strong{font-size:14px}.card-copy small{font-size:12px}
+.status-label{font-size:11px}.card-rating{font-size:14px}.card-rating .rating-number{font-size:11px}
+.legend span{font-size:11px}
+.map-toolbar{font-size:13px}.map-toolbar span:last-child{font-size:12px}
+footer{font-size:12px}
+label{font-size:13px}label input:not([type=checkbox]),label select,label textarea{font-size:14px}
+.photo-help,.small-note{font-size:11px}
+.visit-entry-head{font-size:12px}.visit-entry p{font-size:12px}.visit-empty{font-size:12px}
+@media(max-width:800px){
+ .brand h1{font-size:21px}.brand p{font-size:9px}
+ .search-wrap{padding:12px 13px}.search-wrap input{font-size:15px}
+ .filters .filter{font-size:12px;min-height:40px;padding:9px 13px}
+ .advanced-filters select{font-size:12px;padding:10px 9px}
+ .nearby-button{font-size:12px;padding:10px}
+ .location-status{font-size:11px;line-height:1.35}
+ .list-heading h3{font-size:17px}
+ .restaurant-card{min-height:68px;padding:10px 12px}
+ .card-photo{width:42px;height:42px}
+ .card-copy strong{font-size:15px}
+ .card-copy small{font-size:12px;margin-top:3px}
+ .status-label{font-size:11px;margin-top:5px}
+ .card-rating{font-size:14px;margin-top:4px}
+ .card-rating .rating-number{font-size:11px}
+ .legend span{font-size:11px}
+ .map-toolbar{font-size:13px}.map-toolbar span:last-child{font-size:11px}
+ footer{font-size:12px;line-height:1.5}
+ .form-row{gap:9px}
+ label{font-size:13px}
+ .form-actions button{font-size:12px;padding:11px 12px}
+}
